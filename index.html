@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Binance Contract</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e11;
+    --card: #1e2329;
+    --card2: #2b3139;
+    --yellow: #f0b90b;
+    --yellow-dark: #d4a00a;
+    --green: #0ecb81;
+    --red: #f6465d;
+    --text: #eaecef;
+    --text-muted: #848e9c;
+    --border: #2b3139;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 70px;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+  .logo span {
+    color: #fff;
+  }
+
+  .header-icons {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .header-icons svg {
+    width: 22px;
+    height: 22px;
+    fill: var(--text-muted);
+  }
+
+  /* Top Tabs */
+  .top-tabs {
+    display: flex;
+    gap: 20px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .top-tab {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-bottom: 8px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .top-tab.active {
+    color: var(--yellow);
+  }
+
+  .top-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--yellow);
+    border-radius: 2px;
+  }
+
+  /* Main Content */
+  .page {
+    display: none;
+    padding: 16px;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .page.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Promo Banner */
+  .promo-banner {
+    background: linear-gradient(135deg, #f0b90b, #f8d12f);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .promo-banner h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0b0e11;
+    margin-bottom: 4px;
+  }
+
+  .promo-banner p {
+    font-size: 13px;
+    color: #1e2329;
+    margin-bottom: 8px;
+  }
+
+  .promo-tag {
+    display: inline-block;
+    background: rgba(0,0,0,0.15);
+    color: #0b0e11;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  /* Telegram Banner */
+  .telegram-banner {
+    background: linear-gradient(90deg, #1e88e5, #42a5f5);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .telegram-banner .left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .telegram-banner h4 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .telegram-banner p {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  .telegram-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Stats Cards */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .stat-card .label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .stat-card .value {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .stat-card .sub {
+    font-size: 10px;
+    color: var(--green);
+    margin-top: 2px;
+  }
+
+  /* Section Title */
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .section-title h3 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .section-title a {
+    font-size: 13px;
+    color: var(--yellow);
+    text-decoration: none;
+  }
+
+  /* Empty State */
+  .empty-state {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .empty-state svg {
+    width: 48px;
+    height: 48px;
+    fill: var(--text-muted);
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  .empty-state h4 {
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .empty-state p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: #0b0e11;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .btn-primary:active {
+    opacity: 0.85;
+  }
+
+  /* Referral Card */
+  .referral-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .referral-header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .referral-header .icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(240,185,11,0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .referral-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .referral-header p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .commission-row {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+  }
+
+  .commission-item {
+    text-align: center;
+  }
+
+  .commission-item .percent {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  .commission-item .label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .ref-code-box {
+    background: #0b0e11;
+    border: 1px solid var(--yellow);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .ref-code-box .code {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--yellow);
+  }
+
+  .copy-btn {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ref-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ref-stat {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .ref-stat .title {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ref-stat .num {
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .ref-stat .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .ref-stat .commission {
+    font-size: 12px;
+    color: var(--yellow);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* Bottom Stats */
+  .bottom-stats {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .bottom-stats .num {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .bottom-stats .label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Team Page */
+  .team-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .team-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .team-card .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .team-card .value {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .team-card .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Country Leader */
+  .leader-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .leader-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .leader-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--card2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--yellow);
+  }
+
+  /* Invest Page */
+  .balance-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .balance-box .label {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .balance-box .amount {
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .deposit-btn {
+    background: var(--yellow);
+    color: #0b0e11;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .requirements {
+    background: var(--card);
+    border: 1px solid var(--yellow);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+
+  .requirements h4 {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .req-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .req-item.ok {
+    color: var(--green);
+  }
+
+  .req-item.fail {
+    color: var(--red);
+  }
+
+  /* Contract Cards */
+  .contract-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    position: relative;
+    border: 1px solid var(--border);
+  }
+
+  .contract-card.popular {
+    border-color: var(--yellow);
+  }
+
+  .badge {
+    position: absolute;
+    top: -10px;
+    right: 16px;
+    background: var(--yellow);
+    color: #0b0e11;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .contract-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .contract-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .contract-price {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .loan-box {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .loan-box .label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .loan-box .amount {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  .loan-box .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .staking-split {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .split-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card2);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .split-item .left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .coin-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .bnb { background: #f0b90b; color: #0b0e11; }
+  .sol { background: #9945ff; color: white; }
+
+  .profit-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .profit-box {
+    background: var(--card2);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .profit-box .label {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .profit-box .value {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .profit-box .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .guarantee {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .guarantee span {
+    float: right;
+    color: var(--text);
+  }
+
+  /* Deposit Page */
+  .info-box {
+    background: rgba(30,136,229,0.15);
+    border: 1px solid #1e88e5;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    color: #64b5f6;
+    margin-bottom: 12px;
+  }
+
+  .success-box {
+    background: rgba(14,203,129,0.1);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+
+  .quick-amounts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .amount-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--yellow);
+    cursor: pointer;
+  }
+
+  .amount-btn.active {
+    border-color: var(--yellow);
+    background: rgba(240,185,11,0.1);
+  }
+
+  .custom-input {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    width: 100%;
+    color: var(--text);
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+
+  .custom-input:focus {
+    outline: none;
+    border-color: var(--yellow);
+  }
+
+  .btn-full {
+    width: 100%;
+    background: var(--yellow);
+    color: #0b0e11;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Profile */
+  .profile-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--yellow), #f8d12f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: #0b0e11;
+    margin: 0 auto 12px;
+  }
+
+  .profile-header h2 {
+    font-size: 20px;
+    margin-bottom: 2px;
+  }
+
+  .profile-header .username {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .rank-badge {
+    display: inline-block;
+    background: rgba(240,185,11,0.15);
+    color: var(--yellow);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--yellow);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Risk Warning */
+  .risk-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+
+  .risk-box h4 {
+    color: var(--yellow);
+    font-size: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .risk-box p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .risk-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .risk-links a {
+    font-size: 12px;
+    color: var(--yellow);
+    text-decoration: none;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 12px;
+    z-index: 200;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 60px;
+  }
+
+  .nav-item.active {
+    color: var(--yellow);
+  }
+
+  .nav-item svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  /* Close Contracts Badge */
+  .close-badge {
+    position: absolute;
+    top: 80px;
+    right: 16px;
+    background: linear-gradient(90deg, #f0b90b, #f8d12f);
+    color: #0b0e11;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(240,185,11,0.3);
+  }
+
+  /* Utility */
+  .text-yellow { color: var(--yellow); }
+  .text-green { color: var(--green); }
+  .text-red { color: var(--red); }
+  .mt-2 { margin-top: 8px; }
+  .mb-2 { margin-bottom: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">BINANCE <span>Contract</span></div>
+  <div class="header-icons">
+    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+  </div>
+</div>
+
+<!-- Top Tabs -->
+<div class="top-tabs" id="topTabs">
+  <div class="top-tab active" data-page="staking">Staking</div>
+  <div class="top-tab" data-page="contracts">Contracts</div>
+  <div class="top-tab" data-page="invest">Invest</div>
+  <div class="top-tab" data-page="team">Team</div>
+  <div class="top-tab" data-page="leaderboard">Leaderboard</div>
+</div>
+
+<!-- ========== STAKING PAGE ========== -->
+<div class="page active" id="staking">
+  <div class="promo-banner">
+    <h3>🎉 BIG PROMOTION! 🎉</h3>
+    <p>Get 50% Bonus on 10x Investment!</p>
+    <span class="promo-tag">Limited Time Offer • Click to Claim</span>
+  </div>
+
+  <div class="telegram-banner">
+    <div class="left">
+      <div style="font-size:24px">📢</div>
+      <div>
+        <h4>JOIN OUR TELEGRAM COMMUNITY</h4>
+        <p>Get real-time updates, support & announcements</p>
+      </div>
+    </div>
+    <button class="telegram-btn">Join Now →</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">BALANCE</div>
+      <div class="value">$0.00</div>
+      <div class="sub">Available</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">INVESTED</div>
+      <div class="value">$0.00</div>
+      <div class="sub">Total</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">CONTRACT</div>
+      <div class="value">0</div>
+      <div class="sub">Active</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">TOTAL EARNED</div>
+      <div class="value">$0.00</div>
+      <div class="sub">Lifetime</div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>Your Staking Contracts</h3>
+    <a href="#" onclick="showPage('invest')">+ New</a>
+  </div>
+
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+    <h4>No active contracts</h4>
+    <p>Start staking now and earn daily profits</p>
+    <button class="btn-primary" onclick="showPage('invest')">Start staking now →</button>
+  </div>
+
+  <!-- Referral Section -->
+  <div class="referral-card">
+    <div class="referral-header">
+      <div class="icon">🎁</div>
+      <div>
+        <h3>Invite Friends, Earn More</h3>
+        <p>Share your referral code and earn up to 35% commission</p>
+      </div>
+    </div>
+
+    <div class="commission-row">
+      <div class="commission-item">
+        <div class="percent">30%</div>
+        <div class="label">DIRECT LEVEL</div>
+      </div>
+      <div class="commission-item">
+        <div class="percent">5%</div>
+        <div class="label">SECOND LEVEL</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;text-align:center">YOUR REFERRAL CODE</div>
+    <div class="ref-code-box">
+      <div class="code">73168</div>
+      <button class="copy-btn" onclick="copyCode()">📋 Copy</button>
+    </div>
+
+    <div class="ref-stats">
+      <div class="ref-stat">
+        <div class="title text-green">👥 DIRECT REFERRALS</div>
+        <div class="num text-green">0</div>
+        <div class="sub">0 active • $0 invested</div>
+        <div class="commission">30% Commission</div>
+      </div>
+      <div class="ref-stat">
+        <div class="title" style="color:#42a5f5">👥 INDIRECT REFERRALS</div>
+        <div class="num" style="color:#42a5f5">0</div>
+        <div class="sub">0 active • $0 invested</div>
+        <div class="commission">5% Commission</div>
+      </div>
+    </div>
+
+    <div class="bottom-stats">
+      <div>
+        <div class="num">0</div>
+        <div class="label">Total Team</div>
+      </div>
+      <div>
+        <div class="num">$0</div>
+        <div class="label">Total Earned</div>
+      </div>
+      <div>
+        <div class="num">$0</div>
+        <div class="label">Team Investment</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>Recent Activity</h3>
+    <a href="#">View all</a>
+  </div>
+  <div class="empty-state" style="padding:30px">
+    <div style="font-size:28px;opacity:0.4;margin-bottom:8px">🔄</div>
+    <p style="margin:0">No recent transactions</p>
+  </div>
+</div>
+
+<!-- ========== CONTRACTS PAGE ========== -->
+<div class="page" id="contracts">
+  <div class="section-title">
+    <h3>My Contracts</h3>
+  </div>
+  <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Track your staking positions and earnings</p>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">ACTIVE</div>
+      <div class="value text-red">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">INVESTED</div>
+      <div class="value">$0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">EARNED</div>
+      <div class="value text-green">$0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">DAILY</div>
+      <div class="value text-yellow">$0.00</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">
+    <button class="amount-btn active" style="padding:8px 16px;font-size:13px">All</button>
+    <button class="amount-btn" style="padding:8px 16px;font-size:13px">Active</button>
+    <button class="amount-btn" style="padding:8px 16px;font-size:13px">Completed</button>
+    <button class="amount-btn" style="padding:8px 16px;font-size:13px">BNB</button>
+    <button class="amount-btn" style="padding:8px 16px;font-size:13px">Solana</button>
+  </div>
+
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+    <h4>No Contracts Yet</h4>
+    <p>Start your staking journey today and earn passive income</p>
+    <button class="btn-primary" onclick="showPage('invest')">Invest Now</button>
+  </div>
+</div>
+
+<!-- ========== INVEST PAGE ========== -->
+<div class="page" id="invest">
+  <div class="balance-box">
+    <div>
+      <div class="label">Your Balance</div>
+      <div class="amount">$0.00 <span style="font-size:13px;color:var(--text-muted)">available</span></div>
+    </div>
+    <button class="deposit-btn" onclick="showPage('deposit')">Deposit</button>
+  </div>
+
+  <div class="requirements">
+    <h4>Investment Requirements</h4>
+    <div class="req-item ok">✓ Account Verified</div>
+    <div class="req-item fail">✗ Sufficient Balance ✗ Minimum $50 required</div>
+  </div>
+
+  <div class="section-title">
+    <h3>Available Contracts</h3>
+    <span style="font-size:12px;color:var(--text-muted)">1 year duration</span>
+  </div>
+
+  <!-- Starter Contract -->
+  <div class="contract-card popular">
+    <div class="badge">🔥 POPULAR</div>
+    <div class="contract-header">
+      <h3>Starter</h3>
+      <div class="contract-price">$50 <span style="font-size:13px;color:var(--text-muted)">contract</span></div>
+    </div>
+
+    <div class="loan-box">
+      <div class="label">Instant Loan</div>
+      <div class="amount">$16,400</div>
+      <div class="sub">we lend you this capital</div>
+    </div>
+
+    <div class="staking-split">
+      <div class="split-item">
+        <div class="left">
+          <div class="coin-icon bnb">B</div>
+          <span>BNB Staking</span>
+        </div>
+        <span>$9,840 <span style="color:var(--text-muted)">60%</span></span>
+      </div>
+      <div class="split-item">
+        <div class="left">
+          <div class="coin-icon sol">S</div>
+          <span>Solana Staking</span>
+        </div>
+        <span>$6,560 <span style="color:var(--text-muted)">40%</span></span>
+      </div>
+    </div>
+
+    <div class="profit-row">
+      <div class="profit-box">
+        <div class="label">DAILY PROFIT</div>
+        <div class="value text-green">$19.18</div>
+        <div class="sub">locked</div>
+      </div>
+      <div class="profit-box">
+        <div class="label">EXPECTED</div>
+        <div class="value text-yellow">$7,000</div>
+        <div class="sub">in 1 year</div>
+      </div>
+    </div>
+
+    <div class="guarantee">Minimum profit guaranteed <span>+$7,000</span></div>
+    <div class="guarantee">Capital returned after <span>365 days</span></div>
+  </div>
+
+  <!-- Pro Contract -->
+  <div class="contract-card">
+    <div class="badge" style="background:var(--yellow)">⭐ BEST VALUE</div>
+    <div class="contract-header">
+      <h3>Pro</h3>
+      <div class="contract-price">$100 <span style="font-size:13px;color:var(--text-muted)">contract</span></div>
+    </div>
+
+    <div class="loan-box">
+      <div class="label">Instant Loan</div>
+      <div class="amount">$35,200</div>
+      <div class="sub">we lend you this capital</div>
+    </div>
+
+    <div class="staking-split">
+      <div class="split-item">
+        <div class="left">
+          <div class="coin-icon bnb">B</div>
+          <span>BNB Staking</span>
+        </div>
+        <span>$21,120 <span style="color:var(--text-muted)">60%</span></span>
+      </div>
+      <div class="split-item">
+        <div class="left">
+          <div class="coin-icon sol">S</div>
+          <span>Solana Staking</span>
+        </div>
+        <span>$14,080 <span style="color:var(--text-muted)">40%</span></span>
+      </div>
+    </div>
+
+    <div class="profit-row">
+      <div class="profit-box">
+        <div class="label">DAILY PROFIT</div>
+        <div class="value text-green">$41.10</div>
+        <div class="sub">locked</div>
+      </div>
+      <div class="profit-box">
+        <div class="label">EXPECTED</div>
+        <div class="value text-yellow">$15,000</div>
+        <div class="sub">in 1 year</div>
+      </div>
+    </div>
+
+    <div class="guarantee">Minimum profit guaranteed <span>+$15,000</span></div>
+    <div class="guarantee">Capital returned after <span>365 days</span></div>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-top:10px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <input type="checkbox" id="agree">
+      <label for="agree" style="font-size:13px">I agree to the <a href="#" style="color:var(--yellow)">Terms & Conditions</a> and understand that profits are locked for 1 year</label>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-primary" style="flex:1;opacity:0.5" disabled>⚡ Stake Now</button>
+      <button style="flex:1;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-weight:600">Cancel</button>
+    </div>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-top:16px">
+    <h4 style="margin-bottom:10px">🎁 Referral Program Benefits:</h4>
+    <ul style="font-size:13px;color:var(--text-muted);padding-left:18px;line-height:1.7">
+      <li><span class="text-green">30% Direct Commission</span> - Earn when your referrals invest</li>
+      <li><span style="color:#42a5f5">5% Second Level Commission</span> - Earn from referrals of your referrals</li>
+      <li>10% Withdrawal Bonus - Earn when your referrals withdraw profits</li>
+      <li class="text-yellow">$10,000 Leader Bonus</li> - When your direct team invests $50,000</li>
+      <li>Commissions are paid instantly to your balance!</li>
+    </ul>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-top:12px">
+    <h4 style="margin-bottom:10px">How it works:</h4>
+    <ul style="font-size:13px;color:var(--text-muted);padding-left:18px;line-height:1.7">
+      <li>Company lends you the staking capital immediately</li>
+      <li>Funds are staked in BNB (60%) and Solana (40%)</li>
+      <li>Daily profits accumulate but are locked for 1 year</li>
+      <li>After 1 year, company recovers capital, you keep profits</li>
+      <li>Refer friends to earn commissions instantly!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ========== TEAM PAGE ========== -->
+<div class="page" id="team">
+  <div class="leader-card">
+    <h3>👑 Country Leader Program</h3>
+    <p>Earn a $10,000 Country Leader Reward when your direct team reaches $50,000 in staking volume</p>
+    
+    <div class="team-grid" style="margin-bottom:12px">
+      <div class="team-card">
+        <div class="label">My Staking</div>
+        <div class="value">$0.00</div>
+      </div>
+      <div class="team-card">
+        <div class="label">Direct Team Volume</div>
+        <div class="value">$0.00</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;margin-bottom:4px">Progress to Country Leader: $0 / $50,000</div>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted)">Need $50,000 more to reach $50,000 goal</div>
+  </div>
+
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="label">Team Staking Volume</div>
+      <div class="value">$0</div>
+      <div class="sub">Across 0 direct members</div>
+    </div>
+    <div class="team-card">
+      <div class="label">Potential Reward</div>
+      <div class="value">$0</div>
+      <div class="sub">Based on team activity</div>
+    </div>
+    <div class="team-card">
+      <div class="label">Level 1 Rewards (30%)</div>
+      <div class="value text-green">$0</div>
+      <div class="sub">From 0 direct referrals</div>
+    </div>
+    <div class="team-card">
+      <div class="label">Level 2 Rewards (5%)</div>
+      <div class="value" style="color:#42a5f5">$0</div>
+      <div class="sub">From 0 indirect referrals</div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>Level 1 - Direct Referrals</h3>
+    <span style="font-size:13px;color:var(--text-muted)">0 total</span>
+  </div>
+
+  <div class="empty-state">
+    <div style="font-size:40px;opacity:0.4;margin-bottom:10px">👥</div>
+    <h4>No Team Members Yet</h4>
+    <p>Share your referral code to start building your team</p>
+    <button class="btn-primary" onclick="copyCode()">Copy Referral Code</button>
+  </div>
+
+  <div class="risk-box">
+    <h4>⚠️ Risk Warning & Important Information</h4>
+    <p>Cryptocurrency staking and investments carry significant risk. The value of your staked assets can go down as well as up. Past performance does not guarantee future results. Binance Contract does not guarantee any returns or profits. You should carefully consider whether staking is suitable for you based on your financial situation and risk tolerance.</p>
+    <p>Referral rewards are subject to terms and conditions. Rewards are calculated based on actual staking volume after promotional deductions. All figures displayed are estimates and may vary based on market conditions and platform policies.</p>
+    <div class="risk-links">
+      <a href="#">Terms of Service</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Risk Disclosure</a>
+      <a href="#">Contact Support</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LEADERBOARD PAGE ========== -->
+<div class="page" id="leaderboard">
+  <div class="empty-state" style="margin-top:40px">
+    <div style="font-size:48px;margin-bottom:12px">🏆</div>
+    <h4>Leaderboard Coming Soon</h4>
+    <p>Top performers will be ranked here</p>
+  </div>
+</div>
+
+<!-- ========== DEPOSIT PAGE ========== -->
+<div class="page" id="deposit">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+    <button onclick="showPage('staking')" style="background:none;border:none;color:var(--text);font-size:20px">←</button>
+    <div>
+      <h2 style="font-size:18px;color:var(--yellow)">DEPOSIT</h2>
+      <div style="font-size:12px;color:var(--text-muted)">add funds • secure</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    ℹ️ After sending crypto, the system will automatically detect your payment. Payments expire after 24 hours.
+  </div>
+
+  <div class="success-box">
+    ✓ Auto-cancellation is ACTIVE. Pending deposits will be cancelled after 24 hours.
+  </div>
+
+  <div style="font-size:14px;font-weight:600;margin-bottom:10px">⚡ Quick Amount</div>
+  <div class="quick-amounts">
+    <div class="amount-btn" onclick="selectAmount(this,10)">$10<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+    <div class="amount-btn" onclick="selectAmount(this,30)">$30<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+    <div class="amount-btn" onclick="selectAmount(this,50)">$50<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+    <div class="amount-btn" onclick="selectAmount(this,100)">$100<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+    <div class="amount-btn" onclick="selectAmount(this,200)">$200<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+    <div class="amount-btn" onclick="selectAmount(this,500)">$500<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+    <div class="amount-btn" onclick="selectAmount(this,1000)">$1000<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+    <div class="amount-btn" onclick="selectAmount(this,2000)">$2000<br><small style="font-size:10px;opacity:0.7">USD</small></div>
+  </div>
+
+  <div style="font-size:14px;font-weight:600;margin-bottom:8px">✏️ Custom Amount</div>
+  <input type="number" class="custom-input" id="customAmount" value="100" placeholder="Enter amount">
+
+  <button class="btn-full" onclick="alert('Deposit address will be shown after selecting network (BNB Smart Chain BEP20)')">CONTINUE</button>
+</div>
+
+<!-- ========== PROFILE PAGE ========== -->
+<div class="page" id="profile">
+  <div class="profile-header">
+    <div class="avatar">A</div>
+    <h2>Alain123</h2>
+    <div class="username">@Alain123</div>
+    <div class="rank-badge">👑 Top 15.4% Rank #5395</div>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px">
+    <h4 style="margin-bottom:14px">Personal Information</h4>
+    
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" value="Alain123" readonly>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" value="brunoalain32@gmail.com" readonly>
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" placeholder="Enter full name">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone (required)</label>
+        <input type="text" value="+250789681391">
+      </div>
+      <div class="form-group">
+        <label>Country (required)</label>
+        <input type="text" value="Rwanda">
+      </div>
+    </div>
+    <button class="btn-full" style="margin-top:8px">Update Profile</button>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px">
+    <h4 style="margin-bottom:10px">BNB Smart Chain BEP20</h4>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Only BEP20 wallet addresses are supported for withdrawals.</p>
+    
+    <div class="form-group">
+      <label>Wallet Address BEP20</label>
+      <input type="text" placeholder="0x...">
+    </div>
+    <div class="form-group">
+      <label>Current Login Password</label>
+      <input type="password" placeholder="Enter password">
+    </div>
+    <button class="btn-full">Save Wallet Address</button>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px">
+    <h4 style="margin-bottom:10px">Withdraw Password Security</h4>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Protect withdrawals with a separate password and email verification.</p>
+    
+    <div style="background:var(--card2);border-radius:10px;padding:14px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="font-size:18px">🛡️</span>
+        <div>
+          <div style="font-weight:600;font-size:14px">Set up withdrawal protection</div>
+          <div style="font-size:12px;color:var(--text-muted)">Create a separate withdrawal password. Email OTP and your current login password are required.</div>
+        </div>
+      </div>
+      <button class="btn-full" style="background:transparent;border:1px solid var(--yellow);color:var(--yellow);margin-bottom:12px">📧 Send Setup OTP</button>
+      
+      <div class="form-group">
+        <label>Current Login Password</label>
+        <input type="password">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Withdraw Password</label>
+          <input type="password">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>6-Digit Email OTP</label>
+        <input type="text" placeholder="••••••" maxlength="6">
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">OTP expires after 10 minutes and can only be used once.</p>
+      <button class="btn-full">🛡️ Verify & Enable Protection</button>
+    </div>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px">
+    <h4 style="margin-bottom:14px">Security: Change Login Password</h4>
+    <div class="form-group">
+      <label>Current Password</label>
+      <input type="password">
+    </div>
+    <div class="form-group">
+      <label>New Password</label>
+      <input type="password">
+    </div>
+    <div class="form-group">
+      <label>Confirm New Password</label>
+      <input type="password">
+    </div>
+    <button class="btn-full">Change Login Password</button>
+  </div>
+
+  <div style="background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px">
+    <h4 style="margin-bottom:12px">Referral Program</h4>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-size:13px;color:var(--text-muted)">Your Referral Code</span>
+      <span style="font-weight:700;color:var(--yellow)">73168</span>
+    </div>
+    <div class="ref-code-box" style="margin-bottom:12px">
+      <div class="code" style="font-size:18px">73168</div>
+      <button class="copy-btn" onclick="copyCode()">Copy</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+      <span style="color:var(--text-muted)">Commission Earned</span>
+      <span class="text-green">$0.00</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px">
+      <span style="color:var(--text-muted)">Leader Bonus</span>
+      <span class="text-yellow">$0.00</span>
+    </div>
+  </div>
+
+  <button class="btn-full" style="background:transparent;border:1px solid var(--red);color:var(--red)">↪ Logout</button>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="showPage('staking')">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span>Home</span>
+  </div>
+  <div class="nav-item" onclick="showPage('invest')">
+    <svg viewBox="0 0 24 24"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>
+    <span>Invest</span>
+  </div>
+  <div class="nav-item" onclick="showPage('contracts')">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    <span>Contracts</span>
+  </div>
+  <div class="nav-item" onclick="showPage('team')">
+    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    <span>Team</span>
+  </div>
+  <div class="nav-item" onclick="showPage('profile')">
+    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    <span>Profile</span>
+  </div>
+</div>
+
+<script>
+  function showPage(pageId) {
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // Show selected
+    const page = document.getElementById(pageId);
+    if (page) page.classList.add('active');
+
+    // Update top tabs
+    document.querySelectorAll('.top-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.page === pageId);
+    });
+
+    // Update bottom nav
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navMap = {
+      staking: 0,
+      invest: 1,
+      contracts: 2,
+      team: 3,
+      profile: 4,
+      deposit: 0,
+      leaderboard: 0
+    };
+    const idx = navMap[pageId];
+    if (idx !== undefined) {
+      document.querySelectorAll('.nav-item')[idx].classList.add('active');
+    }
+
+    // Scroll to top
+    window.scrollTo(0, 0);
+  }
+
+  // Top tabs click
+  document.querySelectorAll('.top-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      showPage(tab.dataset.page);
+    });
+  });
+
+  function copyCode() {
+    navigator.clipboard.writeText('73168').then(() => {
+      alert('Referral code 73168 copied!');
+    }).catch(() => {
+      prompt('Copy this code:', '73168');
+    });
+  }
+
+  function selectAmount(el, amount) {
+    document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('customAmount').value = amount;
+  }
+</script>
+</body>
+</html>
