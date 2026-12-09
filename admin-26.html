@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binance Contract - Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0e11;
+  --card: #1e2329;
+  --card2: #2b3139;
+  --yellow: #f0b90b;
+  --green: #0ecb81;
+  --red: #f6465d;
+  --text: #eaecef;
+  --muted: #848e9c;
+  --border: #2b3139;
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+body { background:var(--bg); color:var(--text); min-height:100vh; }
+.header { background:var(--card); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; }
+.logo { font-size:16px; font-weight:700; }
+.logo span { color:var(--yellow); }
+.nav { display:flex; gap:6px; flex-wrap:wrap; }
+.nav-btn { background:var(--card2); border:none; color:var(--muted); padding:7px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; }
+.nav-btn.active { background:var(--yellow); color:#0b0e11; }
+.container { max-width:1100px; margin:0 auto; padding:16px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:18px; }
+.stat { background:var(--card); border-radius:10px; padding:14px; }
+.stat .label { font-size:11px; color:var(--muted); }
+.stat .value { font-size:20px; font-weight:700; margin-top:4px; }
+.section { display:none; }
+.section.active { display:block; }
+.card { background:var(--card); border-radius:10px; padding:14px; margin-bottom:12px; }
+.card h3 { font-size:14px; margin-bottom:10px; color:var(--yellow); }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th { text-align:left; padding:8px 6px; color:var(--muted); border-bottom:1px solid var(--border); font-weight:600; }
+td { padding:9px 6px; border-bottom:1px solid var(--border); }
+.badge { display:inline-block; padding:2px 7px; border-radius:10px; font-size:10px; font-weight:600; }
+.badge.pending { background:rgba(240,185,11,0.15); color:var(--yellow); }
+.badge.approved { background:rgba(14,203,129,0.15); color:var(--green); }
+.badge.rejected { background:rgba(246,70,93,0.15); color:var(--red); }
+.btn { border:none; padding:5px 10px; border-radius:5px; font-size:11px; font-weight:600; cursor:pointer; margin-right:4px; }
+.btn-approve { background:var(--green); color:#fff; }
+.btn-reject { background:var(--red); color:#fff; }
+.btn-view { background:var(--card2); color:var(--text); }
+.empty { text-align:center; padding:30px; color:var(--muted); font-size:13px; }
+.login-box { max-width:340px; margin:80px auto; background:var(--card); border-radius:12px; padding:24px; }
+.login-box h2 { text-align:center; margin-bottom:16px; font-size:18px; }
+.login-box input { width:100%; background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:10px; color:var(--text); font-size:13px; margin-bottom:10px; }
+.login-box button { width:100%; background:var(--yellow); border:none; color:#0b0e11; padding:11px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; }
+.toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#fff; color:#0b0e11; padding:8px 16px; border-radius:8px; font-size:12px; z-index:999; opacity:0; transition:opacity .3s; }
+.toast.show { opacity:1; }
+.search { width:100%; background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:9px 12px; color:var(--text); font-size:13px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>🔐 Admin Panel</h2>
+    <input type="text" id="adminUser" placeholder="Admin username" value="admin">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button onclick="adminLogin()">Login</button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px">Default: admin / admin123</p>
+  </div>
+</div>
+
+<div id="adminPanel" style="display:none">
+  <div class="header">
+    <div class="logo">BINANCE <span>Admin</span></div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="showSection('dashboard',this)">Dashboard</button>
+      <button class="nav-btn" onclick="showSection('users',this)">Users</button>
+      <button class="nav-btn" onclick="showSection('deposits',this)">Deposits</button>
+      <button class="nav-btn" onclick="showSection('withdrawals',this)">Withdrawals</button>
+      <button class="nav-btn" onclick="showSection('contracts',this)">Contracts</button>
+      <button class="nav-btn" onclick="adminLogout()" style="color:var(--red)">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="stats">
+        <div class="stat"><div class="label">Total Users</div><div class="value" id="sUsers">0</div></div>
+        <div class="stat"><div class="label">Pending Deposits</div><div class="value" id="sPendDep" style="color:var(--yellow)">0</div></div>
+        <div class="stat"><div class="label">Pending Withdrawals</div><div class="value" id="sPendWd" style="color:var(--yellow)">0</div></div>
+        <div class="stat"><div class="label">Total Invested</div><div class="value" id="sInvested">$0</div></div>
+        <div class="stat"><div class="label">Active Contracts</div><div class="value" id="sContracts">0</div></div>
+      </div>
+      <div class="card">
+        <h3>Recent Activity</h3>
+        <div id="recentActivity" class="empty">No recent activity</div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="section" id="sec-users">
+      <input class="search" id="userSearch" placeholder="Search username or email..." oninput="renderUsers()">
+      <div class="card">
+        <h3>All Users</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Username</th><th>Email</th><th>Balance</th><th>Invested</th><th>Earned</th><th>Country</th><th>Phone</th><th>Ref Code</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSITS -->
+    <div class="section" id="sec-deposits">
+      <div class="card">
+        <h3>Pending Deposits</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Address</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="depTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>All Deposits History</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="depHistory"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS -->
+    <div class="section" id="sec-withdrawals">
+      <div class="card">
+        <h3>Pending Withdrawals</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Wallet Address</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="wdTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Withdrawals History</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Address</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="wdHistory"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTRACTS -->
+    <div class="section" id="sec-contracts">
+      <div class="card">
+        <h3>All Active Contracts</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>User</th><th>Package</th><th>Price</th><th>Daily</th><th>Expected</th><th>Start</th><th>Status</th></tr></thead>
+            <tbody id="conTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'admin123';
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function adminLogin() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    localStorage.setItem('bc_admin', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    refreshAll();
+  } else {
+    toast('Invalid credentials');
+  }
+}
+
+function adminLogout() {
+  localStorage.removeItem('bc_admin');
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'block';
+}
+
+if (localStorage.getItem('bc_admin') === '1') {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  refreshAll();
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  refreshAll();
+}
+
+function getData() {
+  return {
+    users: JSON.parse(localStorage.getItem('bc_users') || '{}'),
+    deposits: JSON.parse(localStorage.getItem('bc_deposits') || '[]'),
+    withdrawals: JSON.parse(localStorage.getItem('bc_withdrawals') || '[]'),
+    contracts: JSON.parse(localStorage.getItem('bc_contracts') || '{}')
+  };
+}
+
+function refreshAll() {
+  const { users, deposits, withdrawals, contracts } = getData();
+  // Stats
+  document.getElementById('sUsers').textContent = Object.keys(users).length;
+  document.getElementById('sPendDep').textContent = deposits.filter(d => d.status === 'pending').length;
+  document.getElementById('sPendWd').textContent = withdrawals.filter(w => w.status === 'pending').length;
+  let totalInv = 0, totalCon = 0;
+  Object.values(users).forEach(u => totalInv += (u.invested || 0));
+  Object.values(contracts).forEach(arr => totalCon += arr.length);
+  document.getElementById('sInvested').textContent = '$' + totalInv.toLocaleString();
+  document.getElementById('sContracts').textContent = totalCon;
+
+  // Recent
+  const recent = [];
+  deposits.slice(-5).reverse().forEach(d => recent.push(`Deposit $${d.amount} by ${d.user} — ${d.status}`));
+  withdrawals.slice(-5).reverse().forEach(w => recent.push(`Withdraw $${w.amount} by ${w.user} — ${w.status}`));
+  document.getElementById('recentActivity').innerHTML = recent.length ? recent.map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">${r}</div>`).join('') : '<div class="empty">No recent activity</div>';
+
+  renderUsers();
+  renderDeposits();
+  renderWithdrawals();
+  renderContracts();
+}
+
+function renderUsers() {
+  const { users } = getData();
+  const q = (document.getElementById('userSearch')?.value || '').toLowerCase();
+  let html = '';
+  Object.values(users).forEach(u => {
+    if (q && !u.username.toLowerCase().includes(q) && !(u.email || '').toLowerCase().includes(q)) return;
+    html += `<tr>
+      <td><strong>${u.username}</strong></td>
+      <td>${u.email || '—'}</td>
+      <td style="color:var(--green)">$${(u.balance || 0).toFixed(2)}</td>
+      <td>$${(u.invested || 0).toFixed(2)}</td>
+      <td>$${(u.earned || 0).toFixed(2)}</td>
+      <td>${u.country || '—'}</td>
+      <td>${u.phone || '—'}</td>
+      <td>${u.myRef || '—'}</td>
+    </tr>`;
+  });
+  document.getElementById('usersTable').innerHTML = html || '<tr><td colspan="8" class="empty">No users</td></tr>';
+}
+
+function renderDeposits() {
+  const { deposits } = getData();
+  let pend = '', hist = '';
+  deposits.filter(d => d.status === 'pending').forEach(d => {
+    pend += `<tr>
+      <td>${d.user}</td>
+      <td style="color:var(--yellow);font-weight:600">$${d.amount}</td>
+      <td style="font-size:10px;word-break:break-all">${d.address}</td>
+      <td>${new Date(d.created).toLocaleString()}</td>
+      <td><span class="badge pending">pending</span></td>
+      <td>
+        <button class="btn btn-approve" onclick="approveDeposit(${d.id})">Approve</button>
+        <button class="btn btn-reject" onclick="rejectDeposit(${d.id})">Reject</button>
+      </td>
+    </tr>`;
+  });
+  deposits.slice().reverse().forEach(d => {
+    hist += `<tr>
+      <td>${d.user}</td>
+      <td>$${d.amount}</td>
+      <td><span class="badge ${d.status}">${d.status}</span></td>
+      <td>${new Date(d.created).toLocaleString()}</td>
+    </tr>`;
+  });
+  document.getElementById('depTable').innerHTML = pend || '<tr><td colspan="6" class="empty">No pending deposits</td></tr>';
+  document.getElementById('depHistory').innerHTML = hist || '<tr><td colspan="4" class="empty">No history</td></tr>';
+}
+
+function renderWithdrawals() {
+  const { withdrawals } = getData();
+  let pend = '', hist = '';
+  withdrawals.filter(w => w.status === 'pending').forEach(w => {
+    pend += `<tr>
+      <td>${w.user}</td>
+      <td style="color:var(--yellow);font-weight:600">$${w.amount}</td>
+      <td style="font-size:10px;word-break:break-all">${w.address}</td>
+      <td>${new Date(w.created).toLocaleString()}</td>
+      <td><span class="badge pending">pending</span></td>
+      <td>
+        <button class="btn btn-approve" onclick="approveWithdraw(${w.id})">Approve</button>
+        <button class="btn btn-reject" onclick="rejectWithdraw(${w.id})">Reject</button>
+      </td>
+    </tr>`;
+  });
+  withdrawals.slice().reverse().forEach(w => {
+    hist += `<tr>
+      <td>${w.user}</td>
+      <td>$${w.amount}</td>
+      <td style="font-size:10px">${w.address.slice(0,12)}...</td>
+      <td><span class="badge ${w.status}">${w.status}</span></td>
+      <td>${new Date(w.created).toLocaleString()}</td>
+    </tr>`;
+  });
+  document.getElementById('wdTable').innerHTML = pend || '<tr><td colspan="6" class="empty">No pending withdrawals</td></tr>';
+  document.getElementById('wdHistory').innerHTML = hist || '<tr><td colspan="5" class="empty">No history</td></tr>';
+}
+
+function renderContracts() {
+  const { contracts } = getData();
+  let html = '';
+  Object.entries(contracts).forEach(([user, list]) => {
+    list.forEach(c => {
+      const status = Date.now() >= c.end ? 'Completed' : 'Active';
+      html += `<tr>
+        <td>${user}</td>
+        <td>${c.name}</td>
+        <td>$${c.price}</td>
+        <td>$${c.daily}</td>
+        <td>$${c.expected}</td>
+        <td>${new Date(c.start).toLocaleDateString()}</td>
+        <td><span class="badge ${status === 'Active' ? 'approved' : 'pending'}">${status}</span></td>
+      </tr>`;
+    });
+  });
+  document.getElementById('conTable').innerHTML = html || '<tr><td colspan="7" class="empty">No contracts</td></tr>';
+}
+
+function approveDeposit(id) {
+  let deposits = JSON.parse(localStorage.getItem('bc_deposits') || '[]');
+  let users = JSON.parse(localStorage.getItem('bc_users') || '{}');
+  const dep = deposits.find(d => d.id === id);
+  if (!dep || dep.status !== 'pending') return;
+  dep.status = 'approved';
+  if (users[dep.user]) {
+    users[dep.user].balance = (users[dep.user].balance || 0) + dep.amount;
+  }
+  localStorage.setItem('bc_deposits', JSON.stringify(deposits));
+  localStorage.setItem('bc_users', JSON.stringify(users));
+  toast('Deposit approved +$' + dep.amount + ' credited to ' + dep.user);
+  refreshAll();
+}
+
+function rejectDeposit(id) {
+  let deposits = JSON.parse(localStorage.getItem('bc_deposits') || '[]');
+  const dep = deposits.find(d => d.id === id);
+  if (!dep) return;
+  dep.status = 'rejected';
+  localStorage.setItem('bc_deposits', JSON.stringify(deposits));
+  toast('Deposit rejected');
+  refreshAll();
+}
+
+function approveWithdraw(id) {
+  let withdrawals = JSON.parse(localStorage.getItem('bc_withdrawals') || '[]');
+  const wd = withdrawals.find(w => w.id === id);
+  if (!wd || wd.status !== 'pending') return;
+  wd.status = 'approved';
+  localStorage.setItem('bc_withdrawals', JSON.stringify(withdrawals));
+  toast('Withdrawal approved. Send $' + wd.amount + ' to ' + wd.address);
+  refreshAll();
+}
+
+function rejectWithdraw(id) {
+  let withdrawals = JSON.parse(localStorage.getItem('bc_withdrawals') || '[]');
+  let users = JSON.parse(localStorage.getItem('bc_users') || '{}');
+  const wd = withdrawals.find(w => w.id === id);
+  if (!wd) return;
+  wd.status = 'rejected';
+  // refund
+  if (users[wd.user]) {
+    users[wd.user].balance = (users[wd.user].balance || 0) + wd.amount;
+  }
+  localStorage.setItem('bc_withdrawals', JSON.stringify(withdrawals));
+  localStorage.setItem('bc_users', JSON.stringify(users));
+  toast('Withdrawal rejected. Amount refunded.');
+  refreshAll();
+}
+</script>
+</body>
+</html>
